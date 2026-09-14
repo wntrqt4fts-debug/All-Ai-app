@@ -1,1173 +1,845 @@
-<!DOCTYPE html>
-
-<html lang="en">
+!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AI Websites">
-    <meta name="theme-color" content="#6C63FF">
-    <title>AI Websites Manager</title>
-
-```
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-        -webkit-user-select: none;
-        user-select: none;
-    }
-
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 50%, #fce7f3 100%);
-        overflow: hidden;
-        height: 100vh;
-    }
-
-    input, textarea, select {
-        -webkit-user-select: text;
-        user-select: text;
-        font-family: inherit;
-    }
-
-    #app {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .status-bar {
-        height: 44px;
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(20px);
-        border-bottom: 1px solid rgba(209, 213, 219, 0.5);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0 24px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #374151;
-        position: sticky;
-        top: 0;
-        z-index: 50;
-    }
-
-    .content {
-        flex: 1;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .search-section {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(20px);
-        border-bottom: 1px solid rgba(209, 213, 219, 0.5);
-        padding: 16px;
-        position: sticky;
-        top: 0;
-        z-index: 40;
-    }
-
-    .search-input {
-        position: relative;
-        margin-bottom: 12px;
-    }
-
-    .search-input svg {
-        position: absolute;
-        left: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 20px;
-        height: 20px;
-        color: #9CA3AF;
-        pointer-events: none;
-    }
-
-    .search-input input {
-        width: 100%;
-        padding: 12px 16px 12px 40px;
-        background: rgba(243, 244, 246, 0.8);
-        border: none;
-        border-radius: 12px;
-        font-size: 14px;
-        color: #111827;
-    }
-
-    .search-input input:focus {
-        outline: none;
-        background: white;
-        box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
-    }
-
-    .category-tabs {
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scroll-behavior: smooth;
-        padding-bottom: 8px;
-    }
-
-    .category-tabs::-webkit-scrollbar {
-        display: none;
-    }
-
-    .category-btn {
-        padding: 6px 16px;
-        background: #F3F4F6;
-        border: none;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 500;
-        color: #4B5563;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-    .category-btn.active {
-        background: linear-gradient(to right, #A855F7, #EC4899);
-        color: white;
-    }
-
-    .category-btn:active {
-        transform: scale(0.95);
-    }
-
-    .view-toggle {
-        display: flex;
-        gap: 8px;
-        padding: 12px 16px;
-        justify-content: flex-end;
-        background: rgba(255, 255, 255, 0.5);
-        backdrop-filter: blur(20px);
-        border-bottom: 1px solid rgba(209, 213, 219, 0.3);
-        position: sticky;
-        top: 130px;
-        z-index: 30;
-    }
-
-    .view-btn {
-        width: 32px;
-        height: 32px;
-        border: none;
-        border-radius: 8px;
-        background: transparent;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s;
-        padding: 0;
-    }
-
-    .view-btn svg {
-        width: 20px;
-        height: 20px;
-        color: #9CA3AF;
-    }
-
-    .view-btn.active {
-        background: rgba(168, 85, 247, 0.1);
-    }
-
-    .view-btn.active svg {
-        color: #A855F7;
-    }
-
-    .grid-container {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        padding: 16px;
-        padding-bottom: 120px;
-    }
-
-    .list-container {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 16px;
-        padding-bottom: 120px;
-    }
-
-    .site-card {
-        background: white;
-        border-radius: 16px;
-        padding: 16px;
-        border: 1px solid rgba(209, 213, 219, 0.5);
-        cursor: pointer;
-        transition: all 0.3s;
-        animation: fadeIn 0.3s ease-out;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    .site-card:active {
-        transform: scale(0.98);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-    }
-
-    .site-card-header {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        margin-bottom: 12px;
-    }
-
-    .site-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: bold;
-        font-size: 20px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .site-info h3 {
-        font-size: 14px;
-        font-weight: 600;
-        color: #111827;
-        margin-bottom: 2px;
-    }
-
-    .site-info p {
-        font-size: 12px;
-        color: #6B7280;
-    }
-
-    .site-rating {
-        display: flex;
-        gap: 4px;
-        margin: 8px 0;
-    }
-
-    .star {
-        width: 12px;
-        height: 12px;
-        fill: #FBBF24;
-    }
-
-    .site-notes {
-        font-size: 12px;
-        color: #6B7280;
-        margin-top: 8px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .list-card {
-        background: white;
-        border-radius: 12px;
-        padding: 12px;
-        border: 1px solid rgba(209, 213, 219, 0.5);
-        display: flex;
-        gap: 12px;
-        align-items: center;
-    }
-
-    .list-card:active {
-        background: #F9FAFB;
-    }
-
-    .list-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: bold;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .list-info {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .list-info h3 {
-        font-size: 13px;
-        font-weight: 600;
-        color: #111827;
-        margin-bottom: 2px;
-    }
-
-    .list-info p {
-        font-size: 11px;
-        color: #9CA3AF;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .fab {
-        position: fixed;
-        bottom: 96px;
-        right: 24px;
-        width: 56px;
-        height: 56px;
-        background: linear-gradient(to right, #A855F7, #EC4899);
-        border: none;
-        border-radius: 16px;
-        color: white;
-        font-size: 28px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 8px 24px rgba(168, 85, 247, 0.3);
-        z-index: 40;
-        animation: bounce 2s infinite;
-        transition: all 0.3s;
-    }
-
-    @keyframes bounce {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-8px); }
-    }
-
-    .fab:active {
-        transform: scale(0.9);
-    }
-
-    .modal-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(4px);
-        z-index: 50;
-        animation: fadeIn 0.2s;
-    }
-
-    .modal {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: white;
-        border-radius: 24px 24px 0 0;
-        padding: 24px;
-        max-height: 85vh;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        animation: slideUp 0.3s ease-out;
-        z-index: 51;
-    }
-
-    @keyframes slideUp {
-        from { transform: translateY(100%); }
-        to { transform: translateY(0); }
-    }
-
-    .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-    }
-
-    .modal-header h2 {
-        font-size: 18px;
-        font-weight: 600;
-        color: #111827;
-    }
-
-    .close-btn {
-        width: 32px;
-        height: 32px;
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-    }
-
-    .form-group {
-        margin-bottom: 12px;
-    }
-
-    .form-group label {
-        display: block;
-        font-size: 12px;
-        color: #6B7280;
-        margin-bottom: 6px;
-        font-weight: 500;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-        width: 100%;
-        padding: 12px;
-        background: #F3F4F6;
-        border: none;
-        border-radius: 8px;
-        font-size: 14px;
-        color: #111827;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-        outline: none;
-        background: white;
-        box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
-    }
-
-    .form-group textarea {
-        resize: none;
-        font-family: inherit;
-    }
-
-    .color-picker {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .color-option {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-    .color-option.selected {
-        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2), inset 0 0 0 2px white;
-        transform: scale(1.1);
-    }
-
-    .rating-slider {
-        width: 100%;
-        height: 4px;
-        -webkit-appearance: none;
-        appearance: none;
-        background: linear-gradient(to right, #EF4444, #F59E0B, #FBBF24, #34D399, #10B981);
-        border-radius: 2px;
-        outline: none;
-    }
-
-    .rating-slider::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 20px;
-        height: 20px;
-        background: white;
-        border-radius: 50%;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    }
-
-    .rating-slider::-moz-range-thumb {
-        width: 20px;
-        height: 20px;
-        background: white;
-        border: none;
-        border-radius: 50%;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    }
-
-    .btn-primary {
-        width: 100%;
-        padding: 14px;
-        background: linear-gradient(to right, #A855F7, #EC4899);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-    .btn-primary:active {
-        transform: scale(0.98);
-    }
-
-    .detail-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 16px;
-    }
-
-    .detail-icon-section {
-        display: flex;
-        gap: 16px;
-    }
-
-    .detail-icon {
-        width: 64px;
-        height: 64px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: bold;
-        font-size: 32px;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-        flex-shrink: 0;
-    }
-
-    .detail-title {
-        flex: 1;
-    }
-
-    .detail-title h2 {
-        font-size: 20px;
-        font-weight: 600;
-        color: #111827;
-        margin-bottom: 4px;
-    }
-
-    .detail-title p {
-        font-size: 13px;
-        color: #6B7280;
-    }
-
-    .action-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        margin: 16px 0;
-    }
-
-    .action-btn {
-        padding: 12px 8px;
-        border: none;
-        border-radius: 12px;
-        color: white;
-        cursor: pointer;
-        font-size: 11px;
-        font-weight: 600;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        transition: all 0.3s;
-    }
-
-    .action-btn svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    .action-btn:active {
-        transform: scale(0.95);
-    }
-
-    .btn-chat { background: linear-gradient(to bottom, #3B82F6, #1E40AF); }
-    .btn-visit { background: linear-gradient(to bottom, #10B981, #047857); }
-    .btn-edit { background: linear-gradient(to bottom, #F97316, #EA580C); }
-    .btn-delete { background: linear-gradient(to bottom, #EF4444, #DC2626); }
-
-    .detail-notes {
-        background: #F9FAFB;
-        padding: 12px;
-        border-radius: 8px;
-        margin: 12px 0;
-    }
-
-    .detail-notes p {
-        font-size: 12px;
-        color: #6B7280;
-        margin: 0;
-    }
-
-    .chat-messages {
-        flex: 1;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .message {
-        display: flex;
-        margin-bottom: 8px;
-    }
-
-    .message.user {
-        justify-content: flex-end;
-    }
-
-    .message-bubble {
-        max-width: 80%;
-        padding: 10px 12px;
-        border-radius: 12px;
-        font-size: 13px;
-        line-height: 1.4;
-    }
-
-    .message.user .message-bubble {
-        background: #A855F7;
-        color: white;
-    }
-
-    .message.ai .message-bubble {
-        background: #F3F4F6;
-        color: #111827;
-    }
-
-    .chat-input-section {
-        display: flex;
-        gap: 8px;
-        padding: 12px;
-        border-top: 1px solid #E5E7EB;
-    }
-
-    .chat-input-section input {
-        flex: 1;
-        padding: 10px 12px;
-        background: #F3F4F6;
-        border: none;
-        border-radius: 8px;
-        font-size: 13px;
-        color: #111827;
-    }
-
-    .chat-input-section input:focus {
-        outline: none;
-        background: white;
-        box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
-    }
-
-    .chat-send-btn {
-        width: 32px;
-        height: 32px;
-        background: #A855F7;
-        border: none;
-        border-radius: 8px;
-        color: white;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 40px 20px;
-        color: #9CA3AF;
-    }
-
-    svg {
-        display: inline-block;
-    }
-</style>
-```
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexGen Gaming | Apple-Inspired Next-Gen Experience</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            white: '#FBFBFD',
+                            gray: '#1D1D1F',
+                            lightGray: '#F5F5F7',
+                            cardGray: '#F2F2F7',
+                            blue: '#0066CC',
+                            blueHover: '#0051A8',
+                            green: '#34C759',
+                            rockstarGold: '#FFA500'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '2.5rem',
+                    },
+                    boxShadow: {
+                        'glass': '0 20px 40px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02)',
+                        'glass-hover': '0 30px 60px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03)',
+                        'cd': '0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FBFBFD;
+            color: #1D1D1F;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Glassmorphism utility classes */
+        .glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .glass-dark {
+            background: rgba(29, 29, 31, 0.82);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: white;
+        }
+
+        .glass-pill {
+            background: rgba(245, 245, 247, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* CD Jewel Case Sleeve Effects */
+        .cd-case {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cd-case .disc-shine {
+            position: absolute;
+            right: -12px;
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg);
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #e2e8f0, #cbd5e1, #f8fafc, #94a3b8, #e2e8f0);
+            z-index: 1;
+            transition: transform 0.5s ease, right 0.4s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cd-case:hover .disc-shine {
+            right: -35px;
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .cd-case .disc-shine::after {
+            content: '';
+            width: 32%;
+            height: 32%;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F5F7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d2d2d7;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #86868b;
+        }
+
+        .curved-image {
+            border-radius: 2rem;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .curved-image-container:hover .curved-image {
+            transform: scale(1.03);
+        }
+
+        /* Slide Transition for Hero */
+        .slide-item {
+            transition: opacity 0.6s ease-in-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Hide scrollbar for horizontal sliders */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
 </head>
-<body>
-    <div id="app"></div>
+<body class="antialiased font-sans text-apple-gray selection:bg-apple-blue selection:text-white">
 
-```
-<script>
-    // Simple state management
-    const state = {
-        sites: [
-            { id: 1, name: 'ChatGPT', url: 'chatgpt.com', category: 'Chat', color: '#10A37F', visited: '2 days ago', notes: 'Amazing for coding', rating: 5 },
-            { id: 2, name: 'Midjourney', url: 'midjourney.com', category: 'Image', color: '#9D4EDD', visited: '1 week ago', notes: 'Best for art', rating: 5 },
-            { id: 3, name: 'Claude', url: 'claude.ai', category: 'Chat', color: '#6C63FF', visited: 'today', notes: 'Most versatile', rating: 5 },
-            { id: 4, name: 'Copilot', url: 'copilot.microsoft.com', category: 'Chat', color: '#0891B2', visited: '3 days ago', notes: 'Code generation', rating: 4 },
-        ],
-        searchQuery: '',
-        activeView: 'grid',
-        selectedSite: null,
-        showAddModal: false,
-        showEditModal: false,
-        showChatModal: false,
-        editingId: null,
-        selectedCategory: 'All',
-        formData: { name: '', url: '', category: 'Chat', color: '#6C63FF', notes: '', rating: 5 },
-        messages: [],
-        chatInput: '',
-    };
+    <!-- Sticky Glass Navigation Bar -->
+    <nav class="fixed top-0 w-full z-50 glass transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-2 font-bold text-xl tracking-tight">
+                    <div class="w-9 h-9 rounded-full bg-apple-gray text-white flex items-center justify-center font-black text-sm shadow-md ring-2 ring-apple-blue/20">
+                        N
+                    </div>
+                    <span>NexGen<span class="text-apple-blue font-semibold">Studio</span></span>
+                </a>
 
-    const categories = ['All', 'Chat', 'Image', 'Video', 'Code', 'Design', 'Other'];
-    const colors = ['#10A37F', '#9D4EDD', '#6C63FF', '#FF006E', '#FB5607', '#FFBE0B', '#8338EC'];
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex items-center space-x-1 text-sm font-medium text-gray-600">
+                    <a href="#hero-slides" class="px-4 py-2 hover:text-apple-gray hover:bg-black/5 rounded-full transition-all">Featured</a>
+                    <a href="#consoles" class="px-4 py-2 hover:text-apple-gray hover:bg-black/5 rounded-full transition-all">Hardware</a>
+                    <a href="#games" class="px-4 py-2 hover:text-apple-gray hover:bg-black/5 rounded-full transition-all">Game CDs</a>
+                    <a href="#studios" class="px-4 py-2 hover:text-apple-gray hover:bg-black/5 rounded-full transition-all">Studios</a>
+                </div>
 
-    function render() {
-        const app = document.getElementById('app');
-        app.innerHTML = renderApp();
-        attachEventListeners();
-    }
+                <!-- Right Actions (Search) -->
+        <div class="flex items-center space-x-3">
+            <button onclick="toggleSearchModal()" class="p-2.5 hover:bg-gray-200/60 rounded-full transition-colors text-gray-700" title="Search Games">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+</div>
+</nav>
 
-    function renderApp() {
-        const filteredSites = state.sites.filter(site => {
-            const matchSearch = site.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-                               site.url.toLowerCase().includes(state.searchQuery.toLowerCase());
-            const matchCategory = state.selectedCategory === 'All' || site.category === state.selectedCategory;
-            return matchSearch && matchCategory;
-        });
-
-        return `
-            <div class="status-bar">
-                <span>9:41</span>
-                <h1 style="font-size: 14px;">AI Websites</h1>
-                <span>📶</span>
+<!-- Hero Slider Showcase ("Slide Boss") -->
+<section id="hero-slides" class="pt-24 pb-12 sm:pt-28 lg:pt-32">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative rounded-[2.5rem] overflow-hidden glass shadow-glass p-6 md:p-12 border border-white/80 bg-gradient-to-br from-white via-apple-lightGray to-blue-50/40">
+        
+        <!-- Slide 1: PlayStation 5 Showcase -->
+        <div class="slide-item grid lg:grid-cols-12 gap-8 items-center" id="slide-0">
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-apple-blue">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> PlayStation 5 Pro & Slim
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-apple-gray leading-none">
+                    Next-Level Power. <br/><span class="text-apple-blue">Curved Elegance.</span>
+                </h1>
+                <p class="text-gray-500 text-base sm:text-lg font-light leading-relaxed max-w-lg">
+                    Immerse yourself in true 4K HDR visuals at 120Hz with ultra-fast SSD speeds, revolutionary DualSense haptics, and exclusive titles.
+                </p>
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#" onclick="event.preventDefault();" class="bg-apple-gray text-white hover:bg-black px-7 py-3.5 rounded-full font-medium text-sm transition-all shadow-lg hover:shadow-xl flex items-center gap-2">
+                        Explore PS5 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
             </div>
-
-            <div class="content">
-                <div class="search-section">
-                    <div class="search-input">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                        <input type="text" placeholder="Search AI websites..." id="searchInput" value="${state.searchQuery}">
-                    </div>
-                    <div class="category-tabs">
-                        ${categories.map(cat => `
-                            <button class="category-btn ${state.selectedCategory === cat ? 'active' : ''}" data-category="${cat}">
-                                ${cat}
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="view-toggle">
-                    <button class="view-btn ${state.activeView === 'grid' ? 'active' : ''}" data-view="grid">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
-                        </svg>
-                    </button>
-                    <button class="view-btn ${state.activeView === 'list' ? 'active' : ''}" data-view="list">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                        </svg>
-                    </button>
-                </div>
-
-                ${filteredSites.length > 0 ? `
-                    <div class="${state.activeView === 'grid' ? 'grid-container' : 'list-container'}">
-                        ${filteredSites.map(site => state.activeView === 'grid' ? 
-                            `<div class="site-card" data-site-id="${site.id}">
-                                <div class="site-card-header">
-                                    <div class="site-icon" style="background-color: ${site.color}">${site.name[0]}</div>
-                                    <div class="site-info">
-                                        <h3>${site.name}</h3>
-                                        <p>${site.category}</p>
-                                        <div class="site-rating">
-                                            ${[...Array(5)].map((_, i) => `<svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="${i < site.rating ? '#FBBF24' : '#D1D5DB'}"/></svg>`).join('')}
-                                        </div>
-                                    </div>
-                                </div>
-                                <p class="site-notes">${site.notes}</p>
-                            </div>`
-                        :
-                            `<div class="list-card" data-site-id="${site.id}">
-                                <div class="list-icon" style="background-color: ${site.color}">${site.name[0]}</div>
-                                <div class="list-info">
-                                    <h3>${site.name}</h3>
-                                    <p>${site.url}</p>
-                                </div>
-                                <svg style="width: 16px; height: 16px; color: #9CA3AF;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </div>`
-                        ).join('')}
-                    </div>
-                ` : `<div class="empty-state"><p>No AI websites found</p></div>`}
-            </div>
-
-            <button class="fab" id="fabBtn">+</button>
-
-            ${state.showAddModal || state.showEditModal ? renderAddModal() : ''}
-            ${state.selectedSite ? renderDetailModal() : ''}
-            ${state.showChatModal ? renderChatModal() : ''}
-        `;
-    }
-
-    function renderAddModal() {
-        return `
-            <div class="modal-overlay" id="modalOverlay"></div>
-            <div class="modal">
-                <div class="modal-header">
-                    <h2>${state.editingId ? 'Edit Website' : 'Add New AI Website'}</h2>
-                    <button class="close-btn" id="closeAddModal">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="form-group">
-                    <label>Website Name</label>
-                    <input type="text" id="formName" placeholder="e.g., ChatGPT" value="${state.formData.name}">
-                </div>
-
-                <div class="form-group">
-                    <label>Website URL</label>
-                    <input type="text" id="formUrl" placeholder="e.g., chatgpt.com" value="${state.formData.url}">
-                </div>
-
-                <div class="form-group">
-                    <label>Category</label>
-                    <select id="formCategory">
-                        ${categories.filter(c => c !== 'All').map(cat => `
-                            <option value="${cat}" ${state.formData.category === cat ? 'selected' : ''}>${cat}</option>
-                        `).join('')}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Notes</label>
-                    <textarea id="formNotes" placeholder="What's special about this tool?" rows="2">${state.formData.notes}</textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Color</label>
-                    <div class="color-picker">
-                        ${colors.map(color => `
-                            <button class="color-option ${state.formData.color === color ? 'selected' : ''}" data-color="${color}" style="background-color: ${color}"></button>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Rating: ${state.formData.rating}/5</label>
-                    <input type="range" id="formRating" min="1" max="5" value="${state.formData.rating}" class="rating-slider">
-                </div>
-
-                <button class="btn-primary" id="submitForm">
-                    ${state.editingId ? 'Update Website' : 'Add Website'}
-                </button>
-            </div>
-        `;
-    }
-
-    function renderDetailModal() {
-        const site = state.selectedSite;
-        return `
-            <div class="modal-overlay" id="modalOverlay"></div>
-            <div class="modal">
-                <div class="detail-header">
-                    <div class="detail-icon-section">
-                        <div class="detail-icon" style="background-color: ${site.color}">${site.name[0]}</div>
-                        <div class="detail-title">
-                            <h2>${site.name}</h2>
-                            <p>${site.url}</p>
-                            <div class="site-rating">
-                                ${[...Array(5)].map((_, i) => `<svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="${i < site.rating ? '#FBBF24' : '#D1D5DB'}"/></svg>`).join('')}
-                            </div>
+            <div class="lg:col-span-6 relative curved-image-container group">
+                <div class="relative overflow-hidden rounded-[2rem] shadow-2xl bg-gradient-to-tr from-slate-900 to-slate-800 p-2">
+                    <img src="https://i.ibb.co/HJPp2Pk/IMG-5937.jpg" 
+                         alt="PlayStation 5 Console and Controller" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/800x500/1e293b/ffffff?text=PlayStation+5+Edition';"
+                         class="w-full h-80 sm:h-96 object-cover rounded-[1.8rem] transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent rounded-[1.8rem] flex items-end p-6">
+                        <div class="text-white">
+                            <span class="text-xs font-semibold tracking-widest uppercase text-blue-300">Flagship Console</span>
+                            <p class="text-lg font-bold">PS5 Console & DualSense Wireless</p>
                         </div>
                     </div>
-                    <button class="close-btn" id="closeDetail">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
                 </div>
-
-                <div class="detail-notes">
-                    <p><strong>Notes:</strong> ${site.notes}</p>
-                </div>
-
-                <div class="action-grid">
-                    <button class="action-btn btn-chat" id="chatBtn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
-                        </svg>
-                        Chat
-                    </button>
-                    <button class="action-btn btn-visit" id="visitBtn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
-                        Visit
-                    </button>
-                    <button class="action-btn btn-edit" id="editBtn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                        </svg>
-                        Edit
-                    </button>
-                    <button class="action-btn btn-delete" id="deleteBtn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                        Delete
-                    </button>
-                </div>
-
-                <p style="font-size: 12px; color: #9CA3AF; margin-top: 16px;">Last visited: ${site.visited}</p>
             </div>
-        `;
-    }
+        </div>
 
-    function renderChatModal() {
-        return `
-            <div class="modal-overlay" id="modalOverlay"></div>
-            <div class="modal" style="display: flex; flex-direction: column; max-height: 70vh;">
-                <div class="modal-header">
-                    <h2>Chat about ${state.selectedSite.name}</h2>
-                    <button class="close-btn" id="closeChat">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
+        <!-- Slide 2: Rockstar Games GTA V & RDR2 Spotlight -->
+        <div class="slide-item grid lg:grid-cols-12 gap-8 items-center hidden" id="slide-1">
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600"></i> Nentendo Switch
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-apple-gray leading-none">
+                   The next evolution of the <br/><span class="text-amber-600">Nintendo switch.</span>
+                </h1>
+                <p class="text-gray-500 text-base sm:text-lg font-light leading-relaxed max-w-lg">
+                    Bring games to life with a larger 1080p screen—or connect to a TV and play in up to 4K resolution*. Support for HDR and frame rates up to 120 fps let you enjoy vivid color, clarity, and smooth gameplay.
+
+                </p>
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#" onclick="event.preventDefault();" class="bg-amber-600 text-white hover:bg-amber-700 px-7 py-3.5 rounded-full font-medium text-sm transition-all shadow-lg flex items-center gap-2">
+                        Nintendo Collection <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="lg:col-span-6 relative curved-image-container group">
+                <div class="relative overflow-hidden rounded-[2rem] shadow-2xl bg-gradient-to-tr from-orange-950 to-amber-900 p-2">
+                    <img src="https://i.ibb.co/5hMLgKsk/IMG-5939.jpg" 
+                         alt="Rockstar Open World Games Showcase" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/800x500/7c2d12/ffffff?text=Rockstar+Games+GTA+V';"
+                         class="w-full h-80 sm:h-96 object-cover rounded-[1.8rem] transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent rounded-[1.8rem] flex items-end p-6">
+                        <div class="text-white">
+                            <span class="text-xs font-semibold tracking-widest uppercase text-amber-300">Nintendo special</span>
+                            <p class="text-lg font-bold">switch 2</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Xbox Series X Showcase -->
+        <div class="slide-item grid lg:grid-cols-12 gap-8 items-center hidden" id="slide-2">
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Xbox Series X
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-apple-gray leading-none">
+                    12 Teraflops. <br/><span class="text-emerald-600">Pure Powerhouse.</span>
+                </h1>
+                <p class="text-gray-500 text-base sm:text-lg font-light leading-relaxed max-w-lg">
+                   
+                 Experience Quick Resume, 120 FPS performance, and hundreds of high-quality titles with Game Pass Ultimate on Xbox Series X. 
+                </p>
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#" onclick="event.preventDefault();" class="bg-emerald-600 text-white hover:bg-emerald-700 px-7 py-3.5 rounded-full font-medium text-sm transition-all shadow-lg flex items-center gap-2">
+                        Discover Xbox <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="lg:col-span-6 relative curved-image-container group">
+                <div class="relative overflow-hidden rounded-[2rem] shadow-2xl bg-gradient-to-tr from-emerald-950 to-teal-900 p-2">
+                    <img src="https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&w=1000&q=80" 
+                         alt="Xbox Series X Console and Controller" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/800x500/064e3b/ffffff?text=Xbox+Series+X+Console';"
+                         class="w-full h-80 sm:h-96 object-cover rounded-[1.8rem] transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent rounded-[1.8rem] flex items-end p-6">
+                        <div class="text-white">
+                            <span class="text-xs font-semibold tracking-widest uppercase text-emerald-300">Microsoft Gaming</span>
+                            <p class="text-lg font-bold">Xbox Series X Monolith Edition</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide Navigation Dots & Controls -->
+        <div class="flex items-center justify-between pt-8 border-t border-gray-200/60 mt-8">
+            <div class="flex space-x-2">
+                <button onclick="goToSlide(0)" id="dot-0" class="w-10 h-2.5 rounded-full bg-apple-blue transition-all" aria-label="Slide 1"></button>
+                <button onclick="goToSlide(1)" id="dot-1" class="w-2.5 h-2.5 rounded-full bg-gray-300 transition-all" aria-label="Slide 2"></button>
+                <button onclick="goToSlide(2)" id="dot-2" class="w-2.5 h-2.5 rounded-full bg-gray-300 transition-all" aria-label="Slide 3"></button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="prevSlide()" class="p-2.5 rounded-full glass hover:bg-white text-apple-gray transition-all" title="Previous Slide">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <button onclick="nextSlide()" class="p-2.5 rounded-full glass hover:bg-white text-apple-gray transition-all" title="Next Slide">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+</section>
+
+<!-- Top Games Quick Links (Horizontal Slider) -->
+<section id="top-games-grid" class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-2xl font-bold text-apple-gray tracking-tight">Popular Titles</h3>
+            </div>
+            
+            <div class="flex overflow-x-auto gap-4 sm:gap-6 pb-6 pt-2 no-scrollbar snap-x snap-mandatory">
+                <!-- GTA V -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/C5PRztj4/IMG-5941.jpg" alt="GTA V" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">GTA V</h4>
+                        <p class="text-gray-300 text-[10px]">PS5 / Xbox</p>
+                    </div>
+                </a>
+
+                <!-- RDR2 -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/QFd40LZy/IMG-5942.jpg" alt="Red Dead Redemption 2" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">RDR2</h4>
+                        <p class="text-gray-300 text-[10px]">PS5 / Xbox</p>
+                    </div>
+                </a>
+
+                <!-- Cyberpunk 2077 -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/DgkPzmrn/IMG-5943.jpg" alt="Cyberpunk 2077" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">Cyberpunk 2077</h4>
+                        <p class="text-gray-300 text-[10px]">PS5 / Xbox</p>
+                    </div>
+                </a>
+
+                <!-- Spiderman  -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/TDGKVJs1/IMG-5944.jpg" alt="Elden Ring" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">God of war </h4>
+                        <p class="text-gray-300 text-[10px]">PS5 / Xbox</p>
+                    </div>
+                </a>
+
+                <!-- Spider-Man 2 -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/201BN84W/IMG-5945.jpg" alt="Spider-Man 2" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">Spider-Man 2</h4>
+                        <p class="text-gray-300 text-[10px]">PS5 Exclusive</p>
+                    </div>
+                </a>
+
+                <!-- assassins creed  -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/rT3SRhS/IMG-5946.jpg" alt="assassins creed" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">Assassins Creed</h4>
+                        <p class="text-gray-300 text-[10px]">Xbox / PC</p>
+                    </div>
+                </a>
+
+                <!-- Ghost of Tsushima -->
+                <a href="#" onclick="event.preventDefault();" class="snap-start shrink-0 w-36 sm:w-48 group relative block overflow-hidden rounded-2xl glass hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <img src="https://i.ibb.co/5WhqTF4c/IMG-5947.jpg" alt="Ghost of Tsushima" class="w-full aspect-square object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                        <h4 class="text-white font-semibold text-sm">Ghost of Tsushima</h4>
+                        <p class="text-gray-300 text-[10px]">PS5 / PC</p>
+                    </div>
+                </a>
+
+                <!-- Explore More Placeholder Link -->
+                <a href="#" class="snap-start shrink-0 w-36 sm:w-48 group relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gray-50 hover:bg-gray-100 transition-all duration-300 transform hover:-translate-y-1 border border-gray-200 shadow-sm">
+                    <div class="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <i data-lucide="arrow-right" class="w-5 h-5 text-apple-gray"></i>
+                    </div>
+                    <span class="font-bold text-sm text-apple-gray">Explore More</span>
+                    <p class="text-gray-400 text-[10px] mt-1">View all titles</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Releases Grid -->
+    <section id="upcoming-games" class="py-8 bg-gradient-to-b from-transparent to-apple-lightGray/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6 flex items-baseline justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-apple-gray tracking-tight">Coming Soon</h3>
+                    <p class="text-xs text-gray-500 mt-1">Highly anticipated next-gen arrivals</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <!-- GTA VI -->
+                <a href="#" onclick="event.preventDefault();" class="group flex flex-col rounded-2xl overflow-hidden glass border border-white hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="relative h-28 sm:h-32 overflow-hidden">
+                        <img src="https://i.ibb.co/k2knDzjK/IMG-5948.jpg" alt="Neon City Vibe" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full">
+                            <span class="text-[9px] font-bold text-white uppercase tracking-wider">2026/27</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white/60 backdrop-blur-sm flex-1">
+                        <h4 class="text-sm font-bold text-apple-gray truncate">Grand Theft Auto VI</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Rockstar Games</p>
+                    </div>
+                </a>
+
+                <!-- The Witcher: Polaris -->
+                <a href="#" onclick="event.preventDefault();" class="group flex flex-col rounded-2xl overflow-hidden glass border border-white hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="relative h-28 sm:h-32 overflow-hidden">
+                        <img src="https://i.ibb.co/Q3rcNfCG/IMG-5949.jpg" alt="Mystical Forest" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full">
+                            <span class="text-[9px] font-bold text-white uppercase tracking-wider">TBA</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white/60 backdrop-blur-sm flex-1">
+                        <h4 class="text-sm font-bold text-apple-gray truncate">The Witcher 4</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">CD Projekt Red</p>
+                    </div>
+                </a>
+
+                <!-- Elder Scrolls VI -->
+                <a href="#" onclick="event.preventDefault();" class="group flex flex-col rounded-2xl overflow-hidden glass border border-white hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="relative h-28 sm:h-32 overflow-hidden">
+                        <img src="https://i.ibb.co/83GYpFf/IMG-5950.jpg" alt="Mountain Landscape" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full">
+                            <span class="text-[9px] font-bold text-white uppercase tracking-wider">TBA</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white/60 backdrop-blur-sm flex-1">
+                        <h4 class="text-sm font-bold text-apple-gray truncate">Elder Scrolls VI</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Bethesda</p>
+                    </div>
+                </a>
+
+                <!-- Marvel's Wolverine -->
+                <a href="#" onclick="event.preventDefault();" class="group flex flex-col rounded-2xl overflow-hidden glass border border-white hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="relative h-28 sm:h-32 overflow-hidden">
+                        <img src="https://i.ibb.co/JwhXRfbK/IMG-5951.jpg" alt="Dark Action Vibe" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full">
+                            <span class="text-[9px] font-bold text-white uppercase tracking-wider">Coming Soon</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white/60 backdrop-blur-sm flex-1">
+                        <h4 class="text-sm font-bold text-apple-gray truncate">Marvel's Wolverine</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Insomniac Games</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Next-Gen Controllers Showcase Section -->
+    <section id="controllers" class="py-16 bg-gradient-to-b from-apple-lightGray/20 to-apple-lightGray/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold text-apple-blue tracking-widest uppercase bg-blue-50 px-3 py-1 rounded-full">Precision Hardware</span>
+                <h3 class="text-3xl font-extrabold text-apple-gray tracking-tight mt-3">Next-Gen Controllers</h3>
+                <p class="text-sm text-gray-500 mt-2 font-light">Engineered for absolute immersion with adaptive triggers and haptic feedback.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- DualSense Wireless Controller (PS5) -->
+   
+                <div class="glass p-6 sm:p-8 rounded-[2.5xl] shadow-glass hover:shadow-glass-hover transition-all duration-500 flex flex-col items-center text-center group relative overflow-hidden bg-gradient-to-br from-white via-blue-50/20 to-blue-100/30">
+                    <div class="absolute top-4 left-4 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">           
+                        PlayStation 5
+                    </div>
+                    <div class="w-full h-64 sm:h-72 my-4 relative overflow-hidden rounded-2xl shadow-lg bg-slate-900 flex items-center justify-center p-2">
+                        <img src="https://i.ibb.co/DPspj3dX/IMG-5935.png" 
+                             alt="DualSense Wireless Controller" 
+                             onerror="this.onerror=null; this.src='https://placehold.co/600x400/1e293b/ffffff?text=DualSense+Controller';"
+                             class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent rounded-xl flex items-end p-4">
+                            <span class="text-white text-xs font-semibold">DualSense Wireless Controller</span>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-bold text-apple-gray mt-2">Haptic Feedback & Adaptive Triggers</h4>
+                    <p class="text-xs text-gray-500 mt-1 max-w-md font-light">Feel dynamic resistance and environmental feedback simulating your in-game actions in real time.</p>
                 </div>
 
-                <div class="chat-messages">
-                    ${state.messages.length === 0 ? 
-                        '<p style="text-align: center; color: #9CA3AF; font-size: 12px;">Ask me about this AI tool...</p>' 
-                    : 
-                        state.messages.map(msg => `
-                            <div class="message ${msg.role}">
-                                <div class="message-bubble">${msg.text}</div>
+                <!-- Xbox Wireless Controller (Series X|S) -->
+                <div class="glass p-6 sm:p-8 rounded-[2.5xl] shadow-glass hover:shadow-glass-hover transition-all duration-500 flex flex-col items-center text-center group relative overflow-hidden bg-gradient-to-br from-white via-emerald-50/20 to-emerald-100/30">
+                    <div class="absolute top-4 left-4 bg-emerald-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                        Xbox Series X
+                    </div>
+                    <div class="w-full h-64 sm:h-72 my-4 relative overflow-hidden rounded-2xl shadow-lg bg-emerald-950 flex items-center justify-center p-2">
+                        <img src="https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&w=800&q=80" 
+                             alt="Xbox Wireless Controller" 
+                             onerror="this.onerror=null; this.src='https://placehold.co/600x400/064e3b/ffffff?text=Xbox+Controller';"
+                             class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent rounded-xl flex items-end p-4">
+                            <span class="text-white text-xs font-semibold">Xbox Wireless Controller</span>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-bold text-apple-gray mt-2">Sculpted Surfaces & Refined Geometry</h4>
+                    <p class="text-xs text-gray-500 mt-1 max-w-md font-light">Experience elevated comfort and effortless control with textured grip and hybrid D-pad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gaming Studios Grid -->
+    <section id="studios" class="py-20 bg-apple-lightGray/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-xs font-bold text-apple-blue tracking-widest uppercase bg-blue-50 px-3 py-1 rounded-full">World Class Creators</span>
+                <h2 class="text-4xl font-extrabold tracking-tight mt-3 text-apple-gray">
+                    Renowned Game Studios.
+                </h2>
+                <p class="mt-2 text-gray-500 font-light text-base">
+                    Discover titles engineered by world-famous game developers. Click any studio circle to visit their official platform.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8">
+                <!-- Rockstar Games -->
+                <a href="https://www.rockstargames.com" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center text-center space-y-3 p-4 rounded-3xl glass hover:bg-white hover:shadow-glass-hover transition-all duration-300">
+                    <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:ring-4 group-hover:ring-amber-300 transition-all duration-300 overflow-hidden border border-gray-100 p-0.5">
+                        <img src="https://i.ibb.co/5WxK1pgM/IMG-5952.jpg" alt="Rockstar Games Logo" class="w-full h-full object-contain rounded-full" onerror="this.onerror=null; this.src='https://placehold.co/100x100/f59e0b/000000?text=R*';">
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm text-apple-gray group-hover:text-amber-600 transition-colors">Rockstar Games</h4>
+                        <p class="text-[11px] text-gray-400 font-light">GTA V, RDR2</p>
+                    </div>
+                </a>
+
+                <!-- PlayStation Studios -->
+                <a href="https://www.playstation.com" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center text-center space-y-3 p-4 rounded-3xl glass hover:bg-white hover:shadow-glass-hover transition-all duration-300">
+                    <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:ring-4 group-hover:ring-blue-300 transition-all duration-300 overflow-hidden border border-gray-100 p-2">
+                        <img src="https://i.ibb.co/4ZJHxZ13/IMG-5940.jpg" alt="PlayStation Studios Logo" class="w-fit h-fit object-contain" onerror="this.onerror=null; this.src='https://placehold.co/100x100/2563eb/ffffff?text=PS';">
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm text-apple-gray group-hover:text-apple-blue transition-colors">PlayStation Studios</h4>
+                        <p class="text-[11px] text-gray-400 font-light">Spider-Man, GOW</p>
+                    </div>
+                </a>
+
+                <!-- Xbox Game Studios -->
+                <a href="https://www.xbox.com/xbox-game-studios" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center text-center space-y-3 p-4 rounded-3xl glass hover:bg-white hover:shadow-glass-hover transition-all duration-300">
+                    <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:ring-4 group-hover:ring-emerald-300 transition-all duration-300 overflow-hidden border border-gray-100 p-2">
+                        <img src="https://i.ibb.co/cSmyJWwD/IMG-5938.jpg" alt="Xbox Game Studios Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/100x100/059669/ffffff?text=Xbox';">
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm text-apple-gray group-hover:text-emerald-600 transition-colors">Xbox Studios</h4>
+                        <p class="text-[11px] text-gray-400 font-light">Halo, Forza</p>
+                    </div>
+                </a>
+
+                <!-- CD Projekt Red -->
+                <a href="https://cdprojektred.com" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center text-center space-y-3 p-4 rounded-3xl glass hover:bg-white hover:shadow-glass-hover transition-all duration-300">
+                    <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:ring-4 group-hover:ring-red-300 transition-all duration-300 overflow-hidden border border-gray-100 p-1">
+                        <img src="https://i.ibb.co/7JmZYczx/IMG-5953.jpg" alt="CD Projekt Red Logo" class="w-full h-full object-contain rounded-full" onerror="this.onerror=null; this.src='https://placehold.co/100x100/dc2626/ffffff?text=CDPR';">
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm text-apple-gray group-hover:text-red-600 transition-colors">CD Projekt Red</h4>
+                        <p class="text-[11px] text-gray-400 font-light">Cyberpunk, Witcher</p>
+                    </div>
+                </a>
+
+                <!-- Naughty Dog -->
+                <a href="https://www.naughtydog.com" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center text-center space-y-3 p-4 rounded-3xl glass hover:bg-white hover:shadow-glass-hover transition-all duration-300">
+                    <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:ring-4 group-hover:ring-red-400 transition-all duration-300 overflow-hidden border border-gray-100 p-2">
+                        <img src="https://i.ibb.co/PbNMVRS/IMG-5954.jpg" alt="Naughty Dog Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/100x100/ef4444/ffffff?text=ND';">
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm text-apple-gray group-hover:text-red-500 transition-colors">Naughty Dog</h4>
+                        <p class="text-[11px] text-gray-400 font-light">The Last of Us</p>
+                    </div>
+                </a>
+
+                <!-- Epic Games -->
+                <a href="https://www.epicgames.com" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center text-center space-y-3 p-4 rounded-3xl glass hover:bg-white hover:shadow-glass-hover transition-all duration-300">
+                    <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:ring-4 group-hover:ring-slate-400 transition-all duration-300 overflow-hidden border border-gray-100 p-2">
+                        <img src="https://i.ibb.co/cKGdrh44/IMG-5955.jpg" alt="Epic Games Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/100x100/1e293b/ffffff?text=Epic';">
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-sm text-apple-gray group-hover:text-slate-800 transition-colors">Epic Games</h4>
+                        <p class="text-[11px] text-gray-400 font-light">Fortnite, Unreal</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Official Retail Partners -->
+    <section class="py-12 bg-white border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-xs font-semibold tracking-widest text-gray-400 uppercase mb-8">Official Retail Partners</p>
+            <div class="flex justify-center items-center gap-12 sm:gap-20">
+                <!-- Amazon -->
+                <a href="https://www.amazon.com" target="_blank" rel="noopener noreferrer" class="opacity-50 hover:opacity-100 grayscale hover:grayscale-0 transition-all duration-300 transform hover:scale-105">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon Logo" class="h-7 sm:h-8 object-contain">
+                </a>
+                <!-- Flipkart -->
+                <a href="https://www.flipkart.com" target="_blank" rel="noopener noreferrer" class="opacity-50 hover:opacity-100 grayscale hover:grayscale-0 transition-all duration-300 transform hover:scale-105">
+                    <img src="https://cdn.worldvectorlogo.com/logos/flipkart.svg" alt="Flipkart Logo" class="h-7 sm:h-8 object-contain" onerror="this.onerror=null; this.src='https://logo.clearbit.com/flipkart.com'; this.classList.remove('h-7', 'sm:h-8'); this.classList.add('h-10', 'rounded-full');">
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CD Cover Detail Quick View Modal -->
+    <div id="cdModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closeCDModal()"></div>
+        <div class="relative glass bg-white/90 rounded-[2.5rem] max-w-2xl w-full p-8 shadow-2xl z-10 border border-white max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCDModal()" class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-200 transition-colors">
+                <i data-lucide="x" class="w-5 h-5 text-gray-600"></i>
+            </button>
+
+            <div class="grid sm:grid-cols-12 gap-8 items-center" id="cdModalContent">
+                <!-- Injected dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Search Overlay Modal -->
+    <div id="searchModal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleSearchModal()"></div>
+        <div class="relative glass bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl z-10">
+            <div class="flex items-center gap-3 bg-gray-100 px-4 py-3 rounded-2xl mb-4">
+                <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search GTA V, RDR2, PS5, Xbox..." class="bg-transparent border-none outline-none w-full text-sm text-apple-gray">
+            </div>
+            <div id="searchResults" class="space-y-2 max-h-60 overflow-y-auto">
+                <p class="text-xs text-gray-400 text-center py-4">Type to search games and consoles...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Game Database for CD Quick Views & Modals
+        const gameDataStore = {
+            'gta5': {
+                title: 'Grand Theft Auto V',
+                developer: 'Rockstar Games',
+                price: 29.99,
+                rating: '4.9 ★ (Metacritic 97)',
+                platform: 'PS5 / Xbox Series X / PC',
+                image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80',
+                description: 'Explore the award-winning world of Los Santos and Blaine County. Includes GTA Online with all gameplay upgrades, vehicles, and high-stakes heists.'
+            },
+            'rdr2': {
+                title: 'Red Dead Redemption II',
+                developer: 'Rockstar Games',
+                price: 39.99,
+                rating: '5.0 ★ (Metacritic 97)',
+                platform: 'PS5 / Xbox Series X / PC',
+                image: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
+                description: 'Winner of over 175 Game of the Year Awards. Experience Arthur Morgan’s journey across the rugged heartland of America at the dawn of the modern age.'
+            },
+            'cyberpunk': {
+                title: 'Cyberpunk 2077: Phantom Liberty',
+                developer: 'CD Projekt Red',
+                price: 49.99,
+                rating: '4.8 ★ (Metacritic 89)',
+                platform: 'PS5 / Xbox Series X',
+                image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80',
+                description: 'Become V, a cyber-enhanced mercenary in Night City. Features ray tracing, immersive espionage story, and high-octane gunplay.'
+            },
+            'eldenring': {
+                title: 'Elden Ring: Shadow of the Erdtree',
+                developer: 'FromSoftware',
+                price: 59.99,
+                rating: '4.9 ★ (Metacritic 96)',
+                platform: 'PS5 / Xbox Series X',
+                image: 'https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?auto=format&fit=crop&w=800&q=80',
+                description: 'Rise, Tarnished, and be guided by grace to brandish the power of the Elden Ring and become an Elden Lord in the Lands Between.'
+            },
+            'spiderman2': {
+                title: 'Marvel\'s Spider-Man 2',
+                developer: 'Insomniac Games / PlayStation',
+                price: 69.99,
+                rating: '4.9 ★ (Metacritic 90)',
+                platform: 'PlayStation 5 Exclusive',
+                image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=800&q=80',
+                description: 'Spider-Men Peter Parker and Miles Morales return for an exciting new adventure in Marvel’s New York with Venom and Kraven.'
+            },
+            'forza5': {
+                title: 'Forza Horizon 5',
+                developer: 'Playground Games / Xbox',
+                price: 49.99,
+                rating: '4.8 ★ (Metacritic 92)',
+                platform: 'Xbox Series X / PC Exclusive',
+                image: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80',
+                description: 'Your Ultimate Horizon Adventure awaits! Explore the vibrant open world landscapes of Mexico with hundreds of world-class cars.'
+            }
+        };
+
+        // State Store for Hero Slider
+        let currentSlideIndex = 0;
+        const totalSlides = 3;
+
+        // Slide Boss Carousel Handlers
+        function showSlide(index) {
+            for (let i = 0; i < totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                const dot = document.getElementById(`dot-${i}`);
+                if (i === index) {
+                    slide.classList.remove('hidden');
+                    dot.className = 'w-10 h-2.5 rounded-full bg-apple-blue transition-all';
+                } else {
+                    slide.classList.add('hidden');
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-300 transition-all';
+                }
+            }
+            currentSlideIndex = index;
+        }
+
+        function nextSlide() {
+            let nextIndex = (currentSlideIndex + 1) % totalSlides;
+            showSlide(nextIndex);
+        }
+
+        function prevSlide() {
+            let prevIndex = (currentSlideIndex - 1 + totalSlides) % totalSlides;
+            showSlide(prevIndex);
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+        }
+
+        // Auto slide change every 7 seconds
+        setInterval(nextSlide, 7000);
+
+        // CD Modal Quick View Handler
+        function openCDModal(gameKey) {
+            const game = gameDataStore[gameKey];
+            if (!game) return;
+
+            const modalContent = document.getElementById('cdModalContent');
+            modalContent.innerHTML = `
+                <div class="sm:col-span-5">
+                    <div class="cd-case">
+                        <div class="disc-shine"></div>
+                        <div class="relative z-10 aspect-square rounded-2xl overflow-hidden shadow-2xl border border-white">
+                            <img src="${game.image}" alt="${game.title}" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+                <div class="sm:col-span-7 space-y-4">
+                    <span class="text-xs font-bold text-apple-blue bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">${game.developer}</span>
+                    <h3 class="text-3xl font-extrabold text-apple-gray leading-tight">${game.title}</h3>
+                    <p class="text-xs text-amber-600 font-bold">${game.rating} • ${game.platform}</p>
+                    <p class="text-sm text-gray-500 font-light leading-relaxed">${game.description}</p>
+                    
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                        <span class="text-3xl font-extrabold text-apple-gray">$${game.price.toFixed(2)}</span>
+                        <button onclick="closeCDModal();" class="bg-apple-gray hover:bg-black text-white px-6 py-3 rounded-full font-bold text-sm transition-all shadow-md flex items-center gap-2">
+                            Close Preview
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('cdModal').classList.remove('hidden');
+            document.getElementById('cdModal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCDModal() {
+            document.getElementById('cdModal').classList.add('hidden');
+            document.getElementById('cdModal').classList.remove('flex');
+        }
+
+        // Quick Search Filter Modal
+        function toggleSearchModal() {
+            const modal = document.getElementById('searchModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+            if (!modal.classList.contains('hidden')) {
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            if (query.trim() === '') {
+                resultsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Type to search games and consoles...</p>`;
+                return;
+            }
+
+            let matches = Object.keys(gameDataStore).filter(key => {
+                return gameDataStore[key].title.toLowerCase().includes(query) || gameDataStore[key].developer.toLowerCase().includes(query);
+            });
+
+            if (matches.length === 0) {
+                resultsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">No games found matching "${query}"</p>`;
+                return;
+            }
+
+            let html = '';
+            matches.forEach(key => {
+                const game = gameDataStore[key];
+                html += `
+                    <div onclick="openCDModal('${key}'); toggleSearchModal();" class="flex items-center justify-between p-3 hover:bg-gray-100 rounded-2xl cursor-pointer transition-colors">
+                        <div class="flex items-center gap-3">
+                            <img src="${game.image}" class="w-10 h-10 rounded-xl object-cover">
+                            <div>
+                                <h5 class="text-xs font-bold text-apple-gray">${game.title}</h5>
+                                <span class="text-[10px] text-gray-400">${game.developer}</span>
                             </div>
-                        `).join('')
-                    }
-                </div>
-
-                <div class="chat-input-section">
-                    <input type="text" id="chatInput" placeholder="Ask about this tool..." value="${state.chatInput}">
-                    <button class="chat-send-btn" id="sendBtn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        `;
-    }
-
-    function attachEventListeners() {
-        // Search
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-                state.searchQuery = e.target.value;
-                render();
+                        </div>
+                        <span class="text-xs font-extrabold text-apple-blue">$${game.price}</span>
+                    </div>
+                `;
             });
+            resultsContainer.innerHTML = html;
         }
 
-        // Categories
-        document.querySelectorAll('.category-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                state.selectedCategory = e.target.dataset.category;
-                render();
-            });
+        // Navbar Scroll Glass Blur Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-glass');
+            } else {
+                nav.classList.remove('shadow-glass');
+            }
         });
-
-        // View toggle
-        document.querySelectorAll('.view-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                state.activeView = e.currentTarget.dataset.view;
-                render();
-            });
-        });
-
-        // Site selection
-        document.querySelectorAll('.site-card, .list-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const siteId = parseInt(card.dataset.siteId);
-                state.selectedSite = state.sites.find(s => s.id === siteId);
-                render();
-            });
-        });
-
-        // FAB
-        document.getElementById('fabBtn').addEventListener('click', () => {
-            state.showAddModal = true;
-            state.formData = { name: '', url: '', category: 'Chat', color: '#6C63FF', notes: '', rating: 5 };
-            state.editingId = null;
-            render();
-        });
-
-        // Modal overlays
-        const overlay = document.getElementById('modalOverlay');
-        if (overlay) {
-            overlay.addEventListener('click', () => {
-                state.showAddModal = false;
-                state.showEditModal = false;
-                state.showChatModal = false;
-                state.selectedSite = null;
-                state.editingId = null;
-                render();
-            });
-        }
-
-        // Close buttons
-        const closeAdd = document.getElementById('closeAddModal');
-        if (closeAdd) {
-            closeAdd.addEventListener('click', () => {
-                state.showAddModal = false;
-                state.showEditModal = false;
-                state.editingId = null;
-                render();
-            });
-        }
-
-        const closeDetail = document.getElementById('closeDetail');
-        if (closeDetail) {
-            closeDetail.addEventListener('click', () => {
-                state.selectedSite = null;
-                render();
-            });
-        }
-
-        const closeChat = document.getElementById('closeChat');
-        if (closeChat) {
-            closeChat.addEventListener('click', () => {
-                state.showChatModal = false;
-                render();
-            });
-        }
-
-        // Form handling
-        const submitBtn = document.getElementById('submitForm');
-        if (submitBtn) {
-            submitBtn.addEventListener('click', () => {
-                const name = document.getElementById('formName').value;
-                const url = document.getElementById('formUrl').value;
-                if (name && url) {
-                    if (state.editingId) {
-                        state.sites = state.sites.map(s => s.id === state.editingId ? 
-                            { ...state.formData, id: state.editingId, name, url } : s);
-                    } else {
-                        state.sites.unshift({ 
-                            ...state.formData, 
-                            id: Date.now(), 
-                            name, 
-                            url, 
-                            visited: 'just now' 
-                        });
-                    }
-                    state.showAddModal = false;
-                    state.showEditModal = false;
-                    state.editingId = null;
-                    state.formData = { name: '', url: '', category: 'Chat', color: '#6C63FF', notes: '', rating: 5 };
-                    render();
-                }
-            });
-        }
-
-        // Form inputs
-        const formName = document.getElementById('formName');
-        if (formName) formName.addEventListener('input', (e) => { state.formData.name = e.target.value; });
-        const formUrl = document.getElementById('formUrl');
-        if (formUrl) formUrl.addEventListener('input', (e) => { state.formData.url = e.target.value; });
-        const formCategory = document.getElementById('formCategory');
-        if (formCategory) formCategory.addEventListener('change', (e) => { state.formData.category = e.target.value; });
-        const formNotes = document.getElementById('formNotes');
-        if (formNotes) formNotes.addEventListener('input', (e) => { state.formData.notes = e.target.value; });
-        const formRating = document.getElementById('formRating');
-        if (formRating) formRating.addEventListener('input', (e) => { state.formData.rating = parseInt(e.target.value); });
-
-        document.querySelectorAll('.color-option').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                state.formData.color = e.target.dataset.color;
-                render();
-            });
-        });
-
-        // Detail actions
-        const chatBtn = document.getElementById('chatBtn');
-        if (chatBtn) {
-            chatBtn.addEventListener('click', () => {
-                state.showChatModal = true;
-                state.messages = [];
-                state.chatInput = '';
-                render();
-            });
-        }
-
-        const visitBtn = document.getElementById('visitBtn');
-        if (visitBtn) {
-            visitBtn.addEventListener('click', () => {
-                window.open(`https://${state.selectedSite.url}`, '_blank');
-            });
-        }
-
-        const editBtn = document.getElementById('editBtn');
-        if (editBtn) {
-            editBtn.addEventListener('click', () => {
-                state.formData = { ...state.selectedSite };
-                state.editingId = state.selectedSite.id;
-                state.showEditModal = true;
-                state.selectedSite = null;
-                render();
-            });
-        }
-
-        const deleteBtn = document.getElementById('deleteBtn');
-        if (deleteBtn) {
-            deleteBtn.addEventListener('click', () => {
-                state.sites = state.sites.filter(s => s.id !== state.selectedSite.id);
-                state.selectedSite = null;
-                render();
-            });
-        }
-
-        // Chat
-        const chatInput = document.getElementById('chatInput');
-        if (chatInput) {
-            chatInput.addEventListener('input', (e) => { state.chatInput = e.target.value; });
-            chatInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter' && state.chatInput.trim()) {
-                    sendChatMessage();
-                }
-            });
-        }
-
-        const sendBtn = document.getElementById('sendBtn');
-        if (sendBtn) {
-            sendBtn.addEventListener('click', sendChatMessage);
-        }
-    }
-
-    function sendChatMessage() {
-        if (state.chatInput.trim()) {
-            state.messages.push({ role: 'user', text: state.chatInput });
-            state.messages.push({ 
-                role: 'ai', 
-                text: `Great question about ${state.selectedSite.name}! This is a fantastic tool for ${state.selectedSite.category.toLowerCase()} work. Many people love it for its versatility and ease of use. What else would you like to know?` 
-            });
-            state.chatInput = '';
-            render();
-            // Auto-scroll to bottom
-            setTimeout(() => {
-                const chatMessages = document.querySelector('.chat-messages');
-                if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
-            }, 0);
-        }
-    }
-
-    // Initial render
-    render();
-</script>
-```
-
+    </script>
 </body>
 </html>
